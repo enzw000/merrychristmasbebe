@@ -34,7 +34,7 @@ export interface LoveLetter {
 export const greetingConfig = {
   kicker: "December 25th · For my bebe's eyes only",
   headline: 'Merry Christmas, bebi ko! ❤️',
-  subtitle: 'I have a little something special for you.',
+  subtitle: 'I hope you like this simple gift I made for you.',
   buttonLabel: 'Open meeeee!',
   lettersHeading: 'My pinagpuyatan na letter :p ',
   lettersSubheading: 'Click mo lang yung envelope baby!',
@@ -46,12 +46,12 @@ export const letters: LoveLetter[] = [
   {
     id: 'a-letter-for-you',
     number: 'For my one and only baby bebi',
-    title: 'Not so tearful love letter',
+    title: 'Not so nakakaiyak na love letter',
     preview: 'Quiet words from my heart to yours',
     theme: 'cream',
     backgroundImage: photobooth,
     backgroundOpacity: 0.80,
-    dateLabel: 'open me !',
+    dateLabel: 'december 25th 2026',
     salutation: 'My dearest bebi,',
 
     paragraphs: [
