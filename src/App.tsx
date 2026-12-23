@@ -9,7 +9,7 @@ import { letters, type LoveLetter } from './data/letters';
 type View = 'welcome' | 'letters';
 
 const STORAGE_KEY = 'christmas-love-letters-opened';
-const MUSIC_PATH = '/music/song.mp3';
+const MUSIC_PATH = `${import.meta.env.BASE_URL}music/song.mp3`;
 
 function loadOpenedLetters(): string[] {
   try {
