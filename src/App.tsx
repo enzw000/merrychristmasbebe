@@ -9,12 +9,14 @@ import { letters, type LoveLetter } from './data/letters';
 type View = 'welcome' | 'letters';
 
 const STORAGE_KEY = 'christmas-love-letters-opened';
+const MUSIC_PATH = '/music/song.mp3';
 
 function loadOpenedLetters(): string[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
+
     return Array.isArray(parsed)
       ? parsed.filter((item): item is string => typeof item === 'string')
       : [];
@@ -26,13 +28,17 @@ function loadOpenedLetters(): string[] {
 export default function App() {
   const [view, setView] = useState<View>('welcome');
   const [isLeavingWelcome, setIsLeavingWelcome] = useState(false);
+
   const [openedIds, setOpenedIds] = useState<string[]>(() =>
     typeof window !== 'undefined' ? loadOpenedLetters() : []
   );
+
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [activeLetterId, setActiveLetterId] = useState<string | null>(null);
 
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [musicError, setMusicError] = useState(false);
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const openTimerRef = useRef<number | null>(null);
@@ -47,37 +53,78 @@ export default function App() {
   }, [openedIds]);
 
   useEffect(() => {
+    const audio = audioRef.current;
+
     return () => {
       if (openTimerRef.current !== null) {
         window.clearTimeout(openTimerRef.current);
       }
+
       if (transitionTimerRef.current !== null) {
         window.clearTimeout(transitionTimerRef.current);
+      }
+
+      if (audio) {
+        audio.pause();
       }
     };
   }, []);
 
   const markOpened = useCallback((id: string) => {
-    setOpenedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setOpenedIds((prev) =>
+      prev.includes(id) ? prev : [...prev, id]
+    );
   }, []);
 
+  // Start music directly from the button click.
   const handleOpenGift = () => {
     if (isLeavingWelcome) return;
 
-    // Start music when she clicks Open Your Gift
     if (!audioRef.current) {
-      audioRef.current = new Audio('/music/song.mp3');
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.5;
-    }
+      const audio = new Audio(MUSIC_PATH);
+      audio.loop = true;
+      audio.volume = 0.5;
+      audio.preload = 'auto';
 
-    audioRef.current.play()
-      .then(() => setIsMusicPlaying(true))
-      .catch((error) => {
-        console.error('Music playback failed:', error);
+      audio.addEventListener('ended', () => {
+        if (audio.loop) {
+          audio.currentTime = 0;
+          void audio.play().catch(() => {
+            setIsMusicPlaying(false);
+          });
+        }
       });
 
+      audio.addEventListener('error', () => {
+        setMusicError(true);
+        setIsMusicPlaying(false);
+      });
+
+      audioRef.current = audio;
+    }
+
+    const audio = audioRef.current;
+
+    setMusicError(false);
+
+    // Calling play directly during the click is important for phones.
+    const playPromise = audio.play();
+
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setIsMusicPlaying(true);
+          setMusicError(false);
+        })
+        .catch((error) => {
+          console.error('Music playback failed:', error);
+          setIsMusicPlaying(false);
+          setMusicError(true);
+        });
+    }
+
     setIsLeavingWelcome(true);
+
     transitionTimerRef.current = window.setTimeout(() => {
       setView('letters');
       setIsLeavingWelcome(false);
@@ -86,15 +133,23 @@ export default function App() {
   };
 
   const toggleMusic = () => {
-    if (!audioRef.current) return;
+    const audio = audioRef.current;
+    if (!audio) return;
 
-    if (isMusicPlaying) {
-      audioRef.current.pause();
-      setIsMusicPlaying(false);
+    if (audio.paused) {
+      audio.play()
+        .then(() => {
+          setIsMusicPlaying(true);
+          setMusicError(false);
+        })
+        .catch((error) => {
+          console.error('Music playback failed:', error);
+          setIsMusicPlaying(false);
+          setMusicError(true);
+        });
     } else {
-      audioRef.current.play()
-        .then(() => setIsMusicPlaying(true))
-        .catch((error) => console.error('Music playback failed:', error));
+      audio.pause();
+      setIsMusicPlaying(false);
     }
   };
 
@@ -119,6 +174,7 @@ export default function App() {
     }
 
     setOpeningId(letter.id);
+
     openTimerRef.current = window.setTimeout(() => {
       markOpened(letter.id);
       setActiveLetterId(letter.id);
@@ -127,6 +183,7 @@ export default function App() {
 
   const handleCloseLetter = () => {
     setActiveLetterId(null);
+
     window.setTimeout(() => {
       setOpeningId(null);
     }, 180);
@@ -134,7 +191,11 @@ export default function App() {
 
   const handleNavigateLetter = (direction: 'prev' | 'next') => {
     if (!activeLetterId) return;
-    const currentIndex = letters.findIndex((l) => l.id === activeLetterId);
+
+    const currentIndex = letters.findIndex(
+      (letter) => letter.id === activeLetterId
+    );
+
     if (currentIndex === -1) return;
 
     const nextIndex =
@@ -143,13 +204,14 @@ export default function App() {
         : (currentIndex - 1 + letters.length) % letters.length;
 
     const nextLetter = letters[nextIndex];
+
     markOpened(nextLetter.id);
     setOpeningId(nextLetter.id);
     setActiveLetterId(nextLetter.id);
   };
 
   const activeLetterIndex = activeLetterId
-    ? letters.findIndex((l) => l.id === activeLetterId)
+    ? letters.findIndex((letter) => letter.id === activeLetterId)
     : -1;
 
   const activeLetter =
@@ -186,12 +248,21 @@ export default function App() {
 
       {/* Music controls */}
       {view === 'letters' && (
-        <button
-          onClick={toggleMusic}
-          className="fixed bottom-5 right-5 z-[100] rounded-full border border-[#e6cb88] bg-[#11261e] px-5 py-3 text-sm text-[#fdfaf5] shadow-lg"
-        >
-          {isMusicPlaying ? '⏸ Pause Music' : '▶ Play Music'}
-        </button>
+        <div className="fixed bottom-5 right-5 z-[100] flex flex-col items-end gap-2">
+          {musicError && (
+            <span className="rounded-lg bg-[#11261e] px-3 py-2 text-xs text-[#fdfaf5] shadow-lg">
+              music unavailable. tap play to try again.
+            </span>
+          )}
+
+          <button
+            onClick={toggleMusic}
+            className="rounded-full border border-[#e6cb88] bg-[#11261e] px-5 py-3 text-sm text-[#fdfaf5] shadow-lg"
+            aria-label={isMusicPlaying ? 'Pause music' : 'Play music'}
+          >
+            {isMusicPlaying ? '⏸ Pause Music' : '▶ Play Music'}
+          </button>
+        </div>
       )}
     </div>
   );
