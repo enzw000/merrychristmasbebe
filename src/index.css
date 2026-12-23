@@ -1,0 +1,261 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-handwriting: "Caveat", cursive;
+
+  --color-pine-950: #0b1b15;
+  --color-pine-900: #11261e;
+  --color-pine-800: #1b3b2b;
+  --color-pine-700: #27523c;
+
+  --color-crimson-900: #5c1618;
+  --color-crimson-800: #7c1f22;
+  --color-crimson-700: #96262a;
+  --color-crimson-600: #b23438;
+
+  --color-cream-50: #fdfaf5;
+  --color-cream-100: #fbf6ee;
+  --color-cream-200: #f3e9d8;
+  --color-cream-300: #e5d5ba;
+
+  --color-gold-300: #e6cb88;
+  --color-gold-400: #d5b263;
+  --color-gold-500: #be9543;
+  --color-gold-600: #97722c;
+
+  --color-ink-900: #2b211a;
+  --color-ink-700: #4c3b2f;
+  --color-ink-500: #736050;
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    font-family: var(--font-display);
+    background-color: var(--color-pine-950);
+    color: var(--color-cream-100);
+    overflow-x: hidden;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-gold-300);
+    outline-offset: 3px;
+  }
+}
+
+/* Soft woven paper texture for letter stationery */
+.paper-surface {
+  background-color: #fbf6ee;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.72), transparent 55%),
+    radial-gradient(ellipse at 85% 100%, rgba(213, 178, 99, 0.14), transparent 50%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(115, 96, 80, 0.025) 0px,
+      rgba(115, 96, 80, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* Subtle lined stationery guide inside opened letter */
+.stationery-lines {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 39px,
+    rgba(190, 149, 67, 0.14) 39px,
+    rgba(190, 149, 67, 0.14) 40px
+  );
+  background-size: 100% 40px;
+}
+
+/* Delicate envelope paper sheen */
+.envelope-cream {
+  background: linear-gradient(155deg, #fdf8ef 0%, #f3e8d5 58%, #ead9be 100%);
+}
+
+.envelope-crimson {
+  background: linear-gradient(155deg, #98272b 0%, #7c1f22 58%, #5f1518 100%);
+}
+
+.envelope-evergreen {
+  background: linear-gradient(155deg, #27533d 0%, #1b3b2b 58%, #12291e 100%);
+}
+
+/* 3D envelope flap */
+.envelope-stage {
+  perspective: 1100px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  backface-visibility: hidden;
+}
+
+.envelope-flap-open {
+  transform: rotateX(170deg);
+}
+
+.envelope-letter-peek {
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.16s, opacity 0.4s ease 0.12s;
+}
+
+.envelope-seal {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+}
+
+/* Compositor-only atmosphere animations */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--snow-opacity, 0.7);
+  }
+  90% {
+    opacity: var(--snow-opacity, 0.7);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 32px), 112vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: scale(0.72);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes bulbGlow {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes gentleRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes letterOpen {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes letterClose {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.96);
+  }
+}
+
+@keyframes caretBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.animate-snowfall {
+  animation: snowfall var(--snow-duration, 12s) linear var(--snow-delay, 0s) infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle var(--star-duration, 4s) ease-in-out var(--star-delay, 0s) infinite;
+}
+
+.animate-bulb {
+  animation: bulbGlow var(--bulb-duration, 3.2s) ease-in-out var(--bulb-delay, 0s) infinite;
+}
+
+.animate-gentle-rise {
+  animation: gentleRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-letter-open {
+  animation: letterOpen 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-letter-close {
+  animation: letterClose 0.32s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.animate-caret {
+  animation: caretBlink 0.9s steps(1, end) infinite;
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .animate-snowfall,
+  .animate-twinkle,
+  .animate-bulb,
+  .animate-float-slow,
+  .animate-caret {
+    animation: none;
+  }
+
+  .animate-gentle-rise,
+  .animate-letter-open,
+  .animate-letter-close {
+    animation-duration: 0.01ms;
+  }
+
+  .envelope-flap,
+  .envelope-letter-peek,
+  .envelope-seal {
+    transition-duration: 0.01ms;
+  }
+}
