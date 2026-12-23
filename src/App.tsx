@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LetterReader } from './components/LetterReader';
 import { LettersShelf } from './components/LettersShelf';
@@ -30,19 +31,21 @@ export default function App() {
   );
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [activeLetterId, setActiveLetterId] = useState<string | null>(null);
+
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const openTimerRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
 
-  // Save opened envelope progress locally in her browser
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(openedIds));
     } catch {
-      // Ignore storage errors (e.g., private browsing)
+      // Ignore storage errors
     }
   }, [openedIds]);
 
-  // Clean up any pending transition timers on unmount
   useEffect(() => {
     return () => {
       if (openTimerRef.current !== null) {
@@ -60,12 +63,39 @@ export default function App() {
 
   const handleOpenGift = () => {
     if (isLeavingWelcome) return;
+
+    // Start music when she clicks Open Your Gift
+    if (!audioRef.current) {
+      audioRef.current = new Audio('/music/song.mp3');
+      audioRef.current.loop = true;
+      audioRef.current.volume = 0.5;
+    }
+
+    audioRef.current.play()
+      .then(() => setIsMusicPlaying(true))
+      .catch((error) => {
+        console.error('Music playback failed:', error);
+      });
+
     setIsLeavingWelcome(true);
     transitionTimerRef.current = window.setTimeout(() => {
       setView('letters');
       setIsLeavingWelcome(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }, 520);
+  };
+
+  const toggleMusic = () => {
+    if (!audioRef.current) return;
+
+    if (isMusicPlaying) {
+      audioRef.current.pause();
+      setIsMusicPlaying(false);
+    } else {
+      audioRef.current.play()
+        .then(() => setIsMusicPlaying(true))
+        .catch((error) => console.error('Music playback failed:', error));
+    }
   };
 
   const handleBackToWelcome = () => {
@@ -88,7 +118,6 @@ export default function App() {
       return;
     }
 
-    // Play the 3D envelope flap fold & letter peek animation before lifting into reader view
     setOpeningId(letter.id);
     openTimerRef.current = window.setTimeout(() => {
       markOpened(letter.id);
@@ -98,7 +127,6 @@ export default function App() {
 
   const handleCloseLetter = () => {
     setActiveLetterId(null);
-    // Wait briefly before folding the envelope back down gently
     window.setTimeout(() => {
       setOpeningId(null);
     }, 180);
@@ -123,6 +151,7 @@ export default function App() {
   const activeLetterIndex = activeLetterId
     ? letters.findIndex((l) => l.id === activeLetterId)
     : -1;
+
   const activeLetter =
     activeLetterIndex >= 0 ? letters[activeLetterIndex] : null;
 
@@ -153,6 +182,16 @@ export default function App() {
           onClose={handleCloseLetter}
           onNavigate={handleNavigateLetter}
         />
+      )}
+
+      {/* Music controls */}
+      {view === 'letters' && (
+        <button
+          onClick={toggleMusic}
+          className="fixed bottom-5 right-5 z-[100] rounded-full border border-[#e6cb88] bg-[#11261e] px-5 py-3 text-sm text-[#fdfaf5] shadow-lg"
+        >
+          {isMusicPlaying ? '⏸ Pause Music' : '▶ Play Music'}
+        </button>
       )}
     </div>
   );

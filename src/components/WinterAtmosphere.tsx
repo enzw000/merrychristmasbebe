@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import christmasNightBg from '../assets/images/christmas_night_bg_1798047999595.jpg';
+import christmasNightBg from '../assets/images/back.jpg';
 
 interface Snowflake {
   id: number;

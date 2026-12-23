@@ -1,18 +1,4 @@
-/**
- * PERSONALIZE YOUR CHRISTMAS GIFT HERE
- * ------------------------------------------------------------------
- * Edit any text below to make this website uniquely yours!
- * Save this file, push to GitHub, and GitHub Pages updates automatically.
- *
- * OPTIONAL: ADD A PHOTO BEHIND YOUR LETTER
- * 1. Drop your photo into `src/assets/photos/` (e.g. photo1.jpg).
- * 2. Uncomment the import line below and match your exact filename:
- *
- *    import photo1 from '../assets/photos/photo1.jpg';
- *
- * 3. Add `backgroundImage: photo1,` inside the letter below.
- *    (You can also adjust `backgroundOpacity` between 0.1 and 0.45 for softness.)
- */
+import photobooth from '../assets/photos/photobooth.jpg';
 
 export type EnvelopeTheme = 'cream' | 'crimson' | 'evergreen';
 
@@ -46,12 +32,12 @@ export interface LoveLetter {
 }
 
 export const greetingConfig = {
-  kicker: 'December 25 · Made for You',
-  headline: 'Merry Christmas, My Love! ❤️',
+  kicker: "December 25th · For my bebe's eyes only",
+  headline: 'Merry Christmas, bebi ko! ❤️',
   subtitle: 'I have a little something special for you.',
-  buttonLabel: 'Open Your Gift 💌',
-  lettersHeading: 'A Letter for You',
-  lettersSubheading: 'Click the envelope to break the seal and read my note.',
+  buttonLabel: 'Open meeeee!',
+  lettersHeading: 'My pinagpuyatan na letter :p ',
+  lettersSubheading: 'Click mo lang yung envelope baby!',
   backLabel: 'Back to greeting',
   footerNote: 'With all my love, always.',
 };
@@ -59,19 +45,29 @@ export const greetingConfig = {
 export const letters: LoveLetter[] = [
   {
     id: 'a-letter-for-you',
-    number: 'For My Love',
-    title: 'A Letter for You',
+    number: 'For my one and only baby bebi',
+    title: 'Not so tearful love letter',
     preview: 'Quiet words from my heart to yours',
     theme: 'cream',
-    dateLabel: 'Christmas Morning',
-    salutation: 'My dearest love,',
+    backgroundImage: photobooth,
+    backgroundOpacity: 0.80,
+    dateLabel: 'open me !',
+    salutation: 'My dearest bebi,',
+
     paragraphs: [
-      'Another year has swept by, and somehow the warmest part of every single season has been sharing it with you. When I think about what home really feels like, it is never a place on a map—it is the sound of your laugh, the way your eyes brighten when you tell a story, and the quiet comfort of just sitting beside you.',
-      'This Christmas, I wanted to give you something simple that stays with you long after the lights are packed away. Something you can open whenever you want a reminder of how deeply loved, admired, and cherished you are.',
-      'Thank you for being my calm on busy days, my favorite person to celebrate good news with, and the sweetest part of my everyday life. Loving you is the easiest and best thing I have ever done.',
+      'merry christmas to my beautiful and lovely woman!! sana mag enjoy ka sa christmas day mo and sana manalo ka sa mga palaro later HAHAHA! 3 years na tayo nagcecelebrate ng christmas together, and im so happy na ikaw pa rin kasama ko hanggang ngayon. ❤️',
+
+      'i hope matuwa ka sa simple gift na ginawa ko. hindi kasi ako makatulog eh eme haa, and sana gumana siya? sana!! nababasa mo na talaga siya so ibig sabihin gumagana siya HAHAHA! i love you forever and ever and ever. i will always be here for you, my bebe.',
+
+      'sorry baby kasi hindi ko pa mabigay yung christmas gift na gusto mo this time which is canon or nikon na digicam na malabo na ewan ang picture hahaha. alam mo naman na gusto ko ibigay sayo lahat ng gusto mo, and i hope hindi ka madisappoint sa akin kasi alam mo naman my situation haha. babawi ako baby, promise!! sorry din kasi parating pa lang talaga yung christmas gift mo HAHAHA. konting wait lang muna bebe, pinaexpdite ko nahaha',
+
+      'and also sana wag ka na malungkot sa nawala mong sapatos HAHAHA. bili nalang tayo ng bago soon pag may pera na tayo. sa ngayon ipon muna tayo baby HAHAHA. wag ka na malungkot ha, babawi tayo dyan!!',
+
+      'i wish you nothing but the best bebi. sana alam mo kung gaano ako kasaya at ka grateful na ikaw yung kasama ko sa buhay. i look forward sa marami pa nating christmas together, more memories, more mukbangs, and more momol este moments w u. i love you so much baby!!'
     ],
-    closing: 'Forever yours,',
-    signature: 'Your Love',
-    postscript: 'P.S. Save the next hug for me tonight.',
+
+    closing: 'ang pinaka pogi at nag iisa mong baby,',
+    signature: 'enz',
+    postscript: 'p.s. see you on new years eve baby!! i love youuu!!',
   },
 ];
