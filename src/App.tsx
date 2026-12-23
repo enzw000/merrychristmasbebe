@@ -15,6 +15,7 @@ function loadOpenedLetters(): string[] {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
+
     const parsed: unknown = JSON.parse(raw);
 
     return Array.isArray(parsed)
@@ -40,7 +41,6 @@ export default function App() {
   const [musicError, setMusicError] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
   const openTimerRef = useRef<number | null>(null);
   const transitionTimerRef = useRef<number | null>(null);
 
@@ -53,8 +53,6 @@ export default function App() {
   }, [openedIds]);
 
   useEffect(() => {
-    const audio = audioRef.current;
-
     return () => {
       if (openTimerRef.current !== null) {
         window.clearTimeout(openTimerRef.current);
@@ -64,9 +62,7 @@ export default function App() {
         window.clearTimeout(transitionTimerRef.current);
       }
 
-      if (audio) {
-        audio.pause();
-      }
+      audioRef.current?.pause();
     };
   }, []);
 
@@ -76,42 +72,22 @@ export default function App() {
     );
   }, []);
 
-  // Start music directly from the button click.
+  const handleMusicError = () => {
+    setMusicError(true);
+    setIsMusicPlaying(false);
+  };
+
   const handleOpenGift = () => {
     if (isLeavingWelcome) return;
 
-    if (!audioRef.current) {
-      const audio = new Audio(MUSIC_PATH);
-      audio.loop = true;
-      audio.volume = 0.5;
-      audio.preload = 'auto';
-
-      audio.addEventListener('ended', () => {
-        if (audio.loop) {
-          audio.currentTime = 0;
-          void audio.play().catch(() => {
-            setIsMusicPlaying(false);
-          });
-        }
-      });
-
-      audio.addEventListener('error', () => {
-        setMusicError(true);
-        setIsMusicPlaying(false);
-      });
-
-      audioRef.current = audio;
-    }
-
     const audio = audioRef.current;
 
-    setMusicError(false);
+    if (audio) {
+      setMusicError(false);
+      audio.volume = 0.5;
 
-    // Calling play directly during the click is important for phones.
-    const playPromise = audio.play();
-
-    if (playPromise !== undefined) {
-      playPromise
+      // Start playback directly from the user's button click.
+      audio.play()
         .then(() => {
           setIsMusicPlaying(true);
           setMusicError(false);
@@ -137,6 +113,8 @@ export default function App() {
     if (!audio) return;
 
     if (audio.paused) {
+      setMusicError(false);
+
       audio.play()
         .then(() => {
           setIsMusicPlaying(true);
@@ -219,6 +197,19 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0b1b15]">
+      <audio
+        ref={audioRef}
+        src={MUSIC_PATH}
+        loop
+        preload="auto"
+        onPlay={() => {
+          setIsMusicPlaying(true);
+          setMusicError(false);
+        }}
+        onPause={() => setIsMusicPlaying(false)}
+        onError={handleMusicError}
+      />
+
       <WinterAtmosphere />
 
       {view === 'welcome' ? (
@@ -246,7 +237,6 @@ export default function App() {
         />
       )}
 
-      {/* Music controls */}
       {view === 'letters' && (
         <div className="fixed bottom-5 right-5 z-[100] flex flex-col items-end gap-2">
           {musicError && (
