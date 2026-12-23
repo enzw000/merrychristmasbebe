@@ -1,0 +1,8 @@
+{
+  "name": "Merry Christmas, My Love",
+  "description": "A romantic Christmas greeting website with interactive digital love letters, falling snow, sparkling stars, and warm holiday lights.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
